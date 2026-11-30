@@ -129,7 +129,7 @@ for (const forwarded of ['kayayiti.app', '0.0.0.0:3000', 'localhost:3000', 'evil
   });
 }
 
-test('the root page carries the ht homepage JSON-LD + canonical', async () => {
+test('the root page carries the fr homepage JSON-LD + canonical', async () => {
   const res = await fetch(`${BASE}/`, { redirect: 'manual' });
   assert.equal(res.status, 200);
   const html = await res.text();
@@ -139,12 +139,12 @@ test('the root page carries the ht homepage JSON-LD + canonical', async () => {
   assert.ok(types.includes('WebSite'), 'WebSite node present');
   assert.ok(types.includes('Organization'), 'Organization node present');
   const org = nodes.find((n) => n['@type'] === 'Organization');
-  assert.equal(org.inLanguage, 'ht');
+  assert.equal(org.inLanguage, 'fr');
   assert.equal(org.name, 'Kay Ayiti');
   assert.ok(!nodes.some((n) => 'sameAs' in n), 'no social profile is claimed');
   assert.ok(
-    html.includes('<link rel="canonical" href="https://kayayiti.app/ht"'),
-    'root canonical points at the ht homepage',
+    html.includes('<link rel="canonical" href="https://kayayiti.app/fr"'),
+    'root canonical points at the fr homepage',
   );
 });
 

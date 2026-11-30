@@ -16,6 +16,24 @@ import Icon from '@/components/Icon';
 // price-pin map. A plain GET form keeps every filter shareable by URL.
 export const dynamic = 'force-dynamic';
 
+// Canonical is always the French index: filter/map URLs (?view=map,
+// ?department=…, ?purpose=…) consolidate onto /fr/listings, and the
+// hreflang set links the three locale versions. French is the site's
+// default language since Nov 30, 2026 (AdSense does not support
+// Haitian Creole).
+export async function generateMetadata() {
+  return {
+    alternates: {
+      canonical: '/fr/listings',
+      languages: {
+        fr: '/fr/listings',
+        ht: '/ht/listings',
+        en: '/en/listings',
+      },
+    },
+  };
+}
+
 export default async function Listings(props) {
   const params = await props.params;
   const searchParams = await props.searchParams;

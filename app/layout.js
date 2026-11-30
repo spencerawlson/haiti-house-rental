@@ -55,7 +55,7 @@ export const viewport = { viewportFit: 'cover', themeColor: '#bae6fd' };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ht">
+    <html lang="fr">
       <head>
         {/* Ventoryn Analytics — first-party and cookieless (no cookies, no
             storage, no personal data), so it needs no consent prompt. No CSP
