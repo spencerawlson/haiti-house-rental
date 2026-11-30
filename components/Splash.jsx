@@ -8,9 +8,12 @@ import { useRouter } from 'next/navigation';
 // mobile app). Picking one saves it in the kay_locale cookie — after
 // that, language lives in Account → Settings as SPEC.md decides — and
 // continues to the onboarding (screen 2).
+// French first: fr is the site's default language since Nov 30, 2026,
+// so it is the prominent first choice (the first button renders as the
+// primary one). ht and en stay offered, unchanged.
 const LANGS = [
-  { id: 'ht', label: 'Kreyòl' },
   { id: 'fr', label: 'Français' },
+  { id: 'ht', label: 'Kreyòl' },
   { id: 'en', label: 'English' },
 ];
 

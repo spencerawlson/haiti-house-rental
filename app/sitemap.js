@@ -7,7 +7,9 @@ import { getListings } from '@/lib/listings-server';
 export const dynamic = 'force-dynamic';
 
 const BASE = (process.env.PUBLIC_BASE_URL || 'https://kayayiti.app').replace(/\/$/, '');
-const LOCALES = ['ht', 'fr', 'en'];
+// French first: fr is the site's default language since Nov 30, 2026
+// and the canonical locale, so it leads the sitemap.
+const LOCALES = ['fr', 'ht', 'en'];
 
 export default async function sitemap() {
   const pages = LOCALES.flatMap((l) => [

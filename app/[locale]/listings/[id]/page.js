@@ -49,10 +49,24 @@ export async function generateMetadata(props) {
   const description = [place, rooms, String(l.description || '').slice(0, 140)].filter(Boolean).join(' · ');
   const image = l.photos?.[0] ? photoSrc(l.photos[0], 1200, 'jpg') : '/images/landing-house.webp';
   const url = `/${params.locale}/listings/${l.id}`;
+  // Canonical is always the French version: ht/fr/en are the same
+  // listing, so Google indexes one copy. French is the site's default
+  // language since Nov 30, 2026 (AdSense does not support Haitian
+  // Creole). The hreflang set keeps all three versions linked and
+  // reachable; the Open Graph URL below stays per-locale, since a
+  // shared link should preview in the language it was shared from.
+  const canonical = `/fr/listings/${l.id}`;
   return {
     title: `${title} — Kay Ayiti`,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical,
+      languages: {
+        fr: `/fr/listings/${l.id}`,
+        ht: `/ht/listings/${l.id}`,
+        en: `/en/listings/${l.id}`,
+      },
+    },
     openGraph: { type: 'website', siteName: 'Kay Ayiti', url, title, description, images: [{ url: image, width: 1200 }] },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
