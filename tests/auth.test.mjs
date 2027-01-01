@@ -22,7 +22,7 @@ let listingId;
 
 async function signup(who) {
   const u = users[who];
-  return as[who]('/api/accounts', { method: 'POST', body: { ...u, password: undefined, passwordHash: sha(u.password) } });
+  return as[who]('/api/accounts', { method: 'POST', body: { ...u, password: undefined, passwordHash: sha(u.password), ageConfirmed: true, termsAccepted: true } });
 }
 
 before(async () => {
@@ -35,7 +35,7 @@ before(async () => {
 
 test('signup cannot self-grant a free partner account', async () => {
   const c = client();
-  const r = await c('/api/accounts', { method: 'POST', body: { name: 'Sneaky', username: `sneak_${run}`, passwordHash: sha('x'), phone: '1', role: 'landlord', partner: true, activated: true } });
+  const r = await c('/api/accounts', { method: 'POST', body: { name: 'Sneaky', username: `sneak_${run}`, passwordHash: sha('x'), phone: '1', role: 'landlord', partner: true, activated: true, ageConfirmed: true, termsAccepted: true } });
   assert.equal(r.status, 200);
   // Free forever: every signup is activated at once, so there is no
   // activation left to self-grant — but partner status still cannot

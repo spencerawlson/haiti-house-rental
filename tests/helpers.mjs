@@ -40,7 +40,7 @@ export function client(initialCookie = '') {
 }
 
 export async function signup(call, { name, username, password, phone = '+509 3000 0000', role }) {
-  return call('/api/accounts', { method: 'POST', body: { name, username, passwordHash: sha(password), phone, role } });
+  return call('/api/accounts', { method: 'POST', body: { name, username, passwordHash: sha(password), phone, role, ageConfirmed: true, termsAccepted: true } });
 }
 
 // ONE admin sign-in for the whole suite.
