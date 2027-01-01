@@ -81,7 +81,10 @@ const ME = ['id', 'name', 'username', 'phone', 'email', 'location',
   // Promo state (0022): the account's OWN promo tag + free-until date,
   // shown on the owner's account page ("Promo: free until …"). Same
   // rule as the fraud keys — own profile only, never public.
-  'promoTagged', 'promoUntil'];
+  'promoTagged', 'promoUntil',
+  // Compliance consent (0029): own notification opt-in + age/terms
+  // attestation times. Own profile only, never public.
+  'notifyConsent', 'ageAttestedAt', 'termsAcceptedAt'];
 
 function assertShape(actual, allowlist, label) {
   const keys = Object.keys(actual);
