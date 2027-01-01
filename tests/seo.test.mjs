@@ -73,14 +73,12 @@ for (const locale of ['ht', 'fr', 'en']) {
   });
 }
 
-test('the home page carries the AdSense loader script (unconditional)', async () => {
+test('the home page serves no AdSense loader before marketing consent', async () => {
   const { html } = await home('ht');
-  const m = html.match(
-    /<script[^>]*pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-7457789518091238[^>]*>/,
-  );
-  assert.ok(m, 'AdSense script tag present');
-  assert.match(m[0], /\basync\b/, 'AdSense script is async');
-  assert.match(m[0], /crossorigin="anonymous"/, 'AdSense script carries crossorigin="anonymous"');
+  // AdSense is injected client-side by AdSenseLoader only after the
+  // visitor grants marketing consent; served HTML must not carry it.
+  assert.doesNotMatch(html, /pagead2\.googlesyndication\.com/);
+  assert.doesNotMatch(html, /Pa gen okenn tracker piblisite/);
 });
 
 test('/llms.txt is real text/plain, not the home page', async () => {

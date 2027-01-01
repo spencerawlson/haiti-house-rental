@@ -1,23 +1,27 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CONSENT_EVENT, CONSENT_KEY, CONSENT_VERSION, parseConsent } from '@/lib/cookie-consent';
 
-// Cookie consent banner (R-04). Kay Ayiti loads no non-essential
-// cookie or tracker today — analytics is Ventoryn, first-party and
-// cookieless, and the only cookies are the essential session and
-// language ones — but the banner still matters the moment any optional
-// tracker loads: the choice is recorded here first, and any future
-// non-essential script must read it (localStorage key below) before
-// loading. Nothing optional loads before the visitor chooses.
+// Cookie consent banner (R-04). Essential cookies (session, language)
+// always run; Ventoryn analytics is first-party and cookieless. Google
+// AdSense advertising is the optional tracker: it loads only when the
+// visitor grants marketing consent here (components/AdSenseLoader.jsx
+// reads the same record). Declining or ignoring this banner loads
+// nothing from Google.
+//
+// Records are versioned (lib/cookie-consent.js): the v1 banner said
+// "no advertising trackers" while AdSense ran unconditionally, so a
+// v1 choice was never informed consent for AdSense — v1 records are
+// ignored and the banner asks again.
 //
 // The banner renders on the server (visible by default) so it is in
 // the HTML a crawler sees; after hydration it hides itself when a
-// choice is already stored.
-const STORE_KEY = 'kay_cookie_consent';
+// current-version choice is already stored.
 
 const STRINGS = {
   ht: {
-    text: 'Nou itilize cookie esansyèl yo sèlman (sesyon, lang). Pa gen okenn tracker piblisite pou kounye a — chwa ou anrejistre pou lè nou ta ajoute yon zouti opsyonèl.',
+    text: 'Nou itilize cookie esansyèl (sesyon, lang). Piblisite Google AdSense chaje sèlman si ou aksepte maketing; si ou refize, li pa chaje ditou.',
     accept: 'Aksepte tout',
     decline: 'Refize',
     prefs: 'Preferans',
@@ -28,7 +32,7 @@ const STRINGS = {
     privacy: 'Règ sou vi prive',
   },
   fr: {
-    text: 'Nous utilisons uniquement des cookies essentiels (session, langue). Aucun traqueur publicitaire pour le moment — votre choix est enregistré pour le jour où nous ajouterions un outil facultatif.',
+    text: 'Nous utilisons des cookies essentiels (session, langue). La publicité Google AdSense ne se charge que si vous acceptez le marketing ; si vous refusez, elle ne se charge pas du tout.',
     accept: 'Tout accepter',
     decline: 'Refuser',
     prefs: 'Préférences',
@@ -39,7 +43,7 @@ const STRINGS = {
     privacy: 'Politique de confidentialité',
   },
   en: {
-    text: 'We use essential cookies only (session, language). No advertising trackers right now — your choice is saved for if we ever add an optional tool.',
+    text: 'We use essential cookies (session, language). Google AdSense advertising loads only if you accept marketing; if you decline, it does not load at all.',
     accept: 'Accept all',
     decline: 'Decline',
     prefs: 'Preferences',
@@ -60,7 +64,7 @@ export default function CookieConsent() {
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(STORE_KEY)) {
+      if (parseConsent(localStorage.getItem(CONSENT_KEY))) {
         setVisible(false);
         return;
       }
@@ -71,7 +75,8 @@ export default function CookieConsent() {
 
   function save(choice) {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ necessary: true, analytics: choice.analytics, marketing: choice.marketing, ts: Date.now() }));
+      localStorage.setItem(CONSENT_KEY, JSON.stringify({ v: CONSENT_VERSION, necessary: true, analytics: choice.analytics, marketing: choice.marketing, ts: Date.now() }));
+      window.dispatchEvent(new Event(CONSENT_EVENT));
     } catch {}
     setVisible(false);
   }
