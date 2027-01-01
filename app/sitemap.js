@@ -15,6 +15,8 @@ export default async function sitemap() {
   const pages = LOCALES.flatMap((l) => [
     { url: `${BASE}/${l}`, changeFrequency: 'daily', priority: 1 },
     { url: `${BASE}/${l}/listings`, changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${BASE}/${l}/privacy`, changeFrequency: 'monthly', priority: 0.3 },
+    { url: `${BASE}/${l}/terms`, changeFrequency: 'monthly', priority: 0.3 },
   ]);
   const listings = await getListings().catch(() => []);
   const homes = listings

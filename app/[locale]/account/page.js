@@ -219,6 +219,33 @@ export default function Account(props) {
             </div>
             <p style={{ margin: '16px 0 8px', fontWeight: 700 }}><Icon name="theme" /> {t.theme}</p>
             <ThemeToggle lightLabel={t.themeLight} darkLabel={t.themeDark} />
+            {me && (
+              <>
+                <p style={{ margin: '16px 0 8px', fontWeight: 700 }}><Icon name="bell" /> {t.externalNotifications}</p>
+                <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                  <input
+                    type="checkbox"
+                    checked={me.notifyConsent === true}
+                    style={{ marginTop: 3 }}
+                    onChange={async (e) => {
+                      const consent = e.target.checked;
+                      setMe({ ...me, notifyConsent: consent });
+                      const res = await fetch('/api/accounts/notify-consent', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ consent }),
+                      }).catch(() => null);
+                      if (!res || !res.ok) setMe({ ...me, notifyConsent: !consent });
+                    }}
+                  />
+                  <span>{t.notifyConsentLabel}<br /><span className="muted" style={{ fontSize: '0.88rem' }}>{t.notifyConsentHelp}</span></span>
+                </label>
+              </>
+            )}
+            <p style={{ margin: '16px 0 0', display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+              <Link href={`${base}/privacy`}>{t.privacy}</Link>
+              <Link href={`${base}/terms`}>{t.terms}</Link>
+            </p>
           </div>
         </section>
 

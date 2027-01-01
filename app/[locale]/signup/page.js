@@ -34,6 +34,12 @@ export default function Signup(props) {
   const [locating, setLocating] = useState(false);
   const [destination, setDestination] = useState({ moncashNumber: '', natcashNumber: '' });
   const [error, setError] = useState('');
+  // Compliance (Jan 2027): 14+ confirmation + terms acceptance are
+  // required (server-enforced too); external-notification consent is
+  // a separate, optional opt-in.
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [notifyConsent, setNotifyConsent] = useState(false);
 
   useEffect(() => {
     fetch('/api/settings').then((r) => r.json()).then(setDestination).catch(() => {});
@@ -70,6 +76,14 @@ export default function Signup(props) {
     }
     if (!/^[a-zA-Z0-9._-]{3,}$/.test(username)) {
       setError(t.usernameInvalid);
+      return;
+    }
+    if (!ageConfirmed) {
+      setError(t.ageRequired);
+      return;
+    }
+    if (!termsAccepted) {
+      setError(t.termsRequired);
       return;
     }
     setStep(2);
@@ -117,9 +131,22 @@ export default function Signup(props) {
       email: email.trim(),
       location: { commune: commune.trim(), department, lat: coords?.lat ?? null, lng: coords?.lng ?? null },
       role,
+      ageConfirmed,
+      termsAccepted,
+      notifyConsent,
     });
     if (result.error === 'taken') {
       setError(t.usernameTaken);
+      return;
+    }
+    if (result.error === 'age_confirmation_required') {
+      setError(t.ageRequired);
+      setStep(1);
+      return;
+    }
+    if (result.error === 'terms_acceptance_required') {
+      setError(t.termsRequired);
+      setStep(1);
       return;
     }
     if (result.error) {
@@ -186,6 +213,18 @@ export default function Signup(props) {
               <div className="field"><label>{t.email}</label>
                 <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
               </div>
+              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                <input type="checkbox" checked={ageConfirmed} onChange={(e) => setAgeConfirmed(e.target.checked)} required style={{ marginTop: 3 }} />
+                <span>{t.ageConfirm14}</span>
+              </label>
+              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} required style={{ marginTop: 3 }} />
+                <span>{t.termsAgree} <Link href={`/${params.locale}/terms`}>{t.terms}</Link> · <Link href={`/${params.locale}/privacy`}>{t.privacy}</Link></span>
+              </label>
+              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                <input type="checkbox" checked={notifyConsent} onChange={(e) => setNotifyConsent(e.target.checked)} style={{ marginTop: 3 }} />
+                <span>{t.notifyConsentLabel}<br /><span className="muted" style={{ fontSize: '0.88rem' }}>{t.notifyConsentHelp}</span></span>
+              </label>
               {error && <p style={{ color: '#dc2626' }}>{error}</p>}
               <button className="btn" type="submit">{t.location} →</button>
             </div>

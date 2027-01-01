@@ -288,6 +288,7 @@ export default async function Landing() {
 
         <footer className="lp-footer">
           <Link href={`/${lang}/privacy`}>{t.privacy}</Link>
+          <Link href={`/${lang}/terms`}>{t.terms}</Link>
           {SHOW_ADVERTISE && <Link href={`/${lang}/advertise`}>{t.advertiseTitle}</Link>}
         </footer>
       </main>

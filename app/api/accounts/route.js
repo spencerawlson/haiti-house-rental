@@ -63,6 +63,17 @@ export async function POST(request) {
   if (!/^[A-Za-z0-9._-]{3,64}$/.test(username)) {
     return Response.json({ error: 'Invalid username' }, { status: 400 });
   }
+  // Age gate + terms (Jan 2027): public signup requires confirming
+  // 14 or older (Quebec Law 25 — under-14 consent must come from a
+  // parent/guardian; COPPA covers under-13 in the US) and accepting
+  // the terms + privacy policy. Self-attestation only: no date of
+  // birth is collected. External-notification consent stays optional.
+  if (data.ageConfirmed !== true) {
+    return Response.json({ error: 'age_confirmation_required' }, { status: 400 });
+  }
+  if (data.termsAccepted !== true) {
+    return Response.json({ error: 'terms_acceptance_required' }, { status: 400 });
+  }
   // Seller signup is closed (Nov 2026, free-forever pivot): Spencer is
   // the sole furniture seller; his account is admin-created.
   if (data.role === 'seller') {
@@ -77,6 +88,9 @@ export async function POST(request) {
     location: data.location || null,
     role: data.role === 'tenant' ? 'tenant' : data.role === 'advertiser' ? 'advertiser' : 'landlord',
     partner: false,
+    ageConfirmed: true,
+    termsAccepted: true,
+    notifyConsent: data.notifyConsent === true,
   });
   if (!account) return Response.json({ error: 'Username taken' }, { status: 409 });
   await setAccountLocale(account.username, request.cookies.get('kay_locale')?.value);

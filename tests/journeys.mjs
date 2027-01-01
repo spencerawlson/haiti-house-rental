@@ -114,7 +114,7 @@ await step('landlord posts a listing with details', async () => {
   return listingId;
 });
 await step('tenant signs up (free) and is signed in', async () => {
-  const r = await tenant('/api/accounts', { method: 'POST', body: { name: T.name, username: T.username, passwordHash: sha(T.password), phone: PHONE, role: 'tenant' } });
+  const r = await tenant('/api/accounts', { method: 'POST', body: { name: T.name, username: T.username, passwordHash: sha(T.password), phone: PHONE, role: 'tenant', ageConfirmed: true, termsAccepted: true } });
   expect(r.status === 200 && r.data.account.activated, `signup ${r.status} ${r.text}`);
   expect((await tenant('/api/accounts/me')).status === 200, 'no session after signup');
 });
