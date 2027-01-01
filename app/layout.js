@@ -4,6 +4,7 @@ import PresencePing from '@/components/PresencePing';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import OutboxFlusher from '@/components/OutboxFlusher';
 import CookieConsent from '@/components/CookieConsent';
+import AdSenseLoader from '@/components/AdSenseLoader';
 
 // Nunito, self-hosted. next/font/google fetches from Google at build
 // time, so a blocked or flaky fetch fails the whole build: it broke CI
@@ -63,11 +64,10 @@ export default function RootLayout({ children }) {
             https://ventoryn.app in script-src and connect-src and give this
             tag the nonce. */}
         <script defer data-site="8e4efb3617282d82871983cd" src="https://ventoryn.app/v.js" />
-        {/* Google AdSense loader (publisher ca-pub-7457789518091238) —
-            unconditional: no consent gating, no ad units/slots here — those
-            are separate work. The JSX crossOrigin renders as
-            crossorigin="anonymous" in the HTML, exactly the tag supplied. */}
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7457789518091238" crossOrigin="anonymous" />
+        {/* Google AdSense is NOT loaded here. It is injected by
+            <AdSenseLoader /> only after the visitor grants marketing
+            consent in the cookie banner (Law 25); declining or ignoring
+            the banner loads nothing from Google. */}
       </head>
       <body className={nunito.className}>
         {/* No-flash theme script: applies the stored theme (or the system
@@ -81,6 +81,7 @@ export default function RootLayout({ children }) {
         <ServiceWorkerRegister />
         <OutboxFlusher />
         <CookieConsent />
+        <AdSenseLoader />
         {children}
       </body>
     </html>
